@@ -209,6 +209,15 @@
   .contact-block{ margin-top:36px; padding-top:28px; border-top:1px solid var(--line); }
   .contact-block .label{ font-family:'IBM Plex Mono'; font-size:12px; color:var(--gold); text-transform:uppercase; letter-spacing:0.08em; }
   .contact-block .phone{ font-family:'Big Shoulders Display'; font-size:34px; font-weight:700; margin-top:8px; }
+  .contact-actions{ display:flex; gap:12px; margin-top:18px; }
+  .contact-btn{
+    padding:12px 22px; border-radius:3px; font-size:14px; font-weight:600;
+    transition:all .2s; display:inline-block;
+  }
+  .contact-btn-call{ background:var(--laterite); color:var(--paper); }
+  .contact-btn-call:hover{ background:var(--laterite-bright); }
+  .contact-btn-wa{ border:1px solid #25D366; color:#25D366; }
+  .contact-btn-wa:hover{ background:#25D366; color:var(--forest-deep); }
   .contact-block .phone a:hover{ color:var(--laterite-bright); }
 
   form{ background:var(--forest); border:1px solid var(--line); border-radius:8px; padding:36px; }
@@ -423,25 +432,29 @@
         <p>Send us your details below. We'll confirm availability and pricing by phone or WhatsApp — no payment is taken on this page.</p>
         <div class="contact-block">
           <div class="label">Call or WhatsApp</div>
-          <div class="phone"><a href="tel:+233201612053">+233 20 161 2053</a></div>
+          <div class="phone">+233 20 161 2053</div>
+          <div class="contact-actions">
+            <a href="tel:+233201612053" class="contact-btn contact-btn-call">Call</a>
+            <a href="https://wa.me/233201612053" target="_blank" rel="noopener" class="contact-btn contact-btn-wa">WhatsApp</a>
+          </div>
         </div>
       </div>
 
       <div>
-        <form id="bookingForm">
+        <form id="bookingForm" action="https://formspree.io/f/xppaayov" method="POST">
           <div class="form-row">
             <div class="field">
               <label for="name">Full name</label>
-              <input type="text" id="name" placeholder="Kwame Mensah" required>
+              <input type="text" id="name" name="Name" placeholder="Kwame Mensah" required>
             </div>
             <div class="field">
               <label for="phone">Phone number</label>
-              <input type="tel" id="phone" placeholder="024 000 0000" required>
+              <input type="tel" id="phone" name="Phone" placeholder="024 000 0000" required>
             </div>
           </div>
           <div class="field">
             <label for="car">Vehicle</label>
-            <select id="car" required>
+            <select id="car" name="Vehicle" required>
               <option value="">Select a vehicle</option>
               <option value="Land Cruiser">Land Cruiser — ₵1,500/day</option>
               <option value="Land Cruiser Prado">Land Cruiser Prado — ₵1,200/day</option>
@@ -450,24 +463,24 @@
           <div class="form-row">
             <div class="field">
               <label for="pickup">Pickup date</label>
-              <input type="date" id="pickup" required>
+              <input type="date" id="pickup" name="Pickup Date" required>
             </div>
             <div class="field">
               <label for="return">Return date</label>
-              <input type="date" id="return" required>
+              <input type="date" id="return" name="Return Date" required>
             </div>
           </div>
           <div class="field">
             <label for="location">Pickup location</label>
-            <input type="text" id="location" placeholder="e.g. Accra, Kotoka Airport" required>
+            <input type="text" id="location" name="Pickup Location" placeholder="e.g. Accra, Kotoka Airport" required>
           </div>
           <button type="submit" class="submit-btn">Request booking</button>
-          <div class="form-note">This sends your request details to review here — for an instant confirmed booking, call or WhatsApp us directly.</div>
+          <div class="form-note">This sends your request details straight to us — for an instant confirmed booking, call or WhatsApp us directly.</div>
 
           <div class="confirm-box" id="confirmBox">
-            <h4>Request ready</h4>
+            <h4>Request sent</h4>
             <p id="confirmText"></p>
-            <p style="margin-top:12px;">Call <a href="tel:+233201612053">+233 20 161 2053</a> now to confirm, or we'll reach out to the number you provided.</p>
+            <p style="margin-top:12px;">Confirm now — <a href="tel:+233201612053">call</a> or <a href="https://wa.me/233201612053" target="_blank" rel="noopener">WhatsApp</a> +233 20 161 2053 — or we'll reach out to the number you provided.</p>
           </div>
         </form>
       </div>
@@ -483,7 +496,8 @@
         <p>Land Cruiser and Land Cruiser Prado rentals for movements within Ghana.</p>
       </div>
       <div class="footer-contact">
-        <div>Call / WhatsApp: <a href="tel:+233201612053">+233 20 161 2053</a></div>
+        <div>Call: <a href="tel:+233201612053">+233 20 161 2053</a></div>
+        <div>WhatsApp: <a href="https://wa.me/233201612053" target="_blank" rel="noopener">+233 20 161 2053</a></div>
         <div>Based in Accra, Ghana</div>
       </div>
     </div>
@@ -502,17 +516,37 @@
 
   document.getElementById('bookingForm').addEventListener('submit', function(e){
     e.preventDefault();
+    const form = e.target;
     const name = document.getElementById('name').value;
     const car = document.getElementById('car').value;
     const pickup = document.getElementById('pickup').value;
     const ret = document.getElementById('return').value;
     const location = document.getElementById('location').value;
 
-    const box = document.getElementById('confirmBox');
-    const text = document.getElementById('confirmText');
-    text.textContent = `Thanks, ${name}. We've noted your request for a ${car}, pickup from ${location} on ${pickup} through ${ret}.`;
-    box.classList.add('show');
-    box.scrollIntoView({behavior:'smooth', block:'nearest'});
+    const submitBtn = form.querySelector('.submit-btn');
+    submitBtn.textContent = 'Sending...';
+    submitBtn.disabled = true;
+
+    fetch(form.action, {
+      method: 'POST',
+      body: new FormData(form),
+      headers: { 'Accept': 'application/json' }
+    })
+    .then(() => {
+      const box = document.getElementById('confirmBox');
+      const text = document.getElementById('confirmText');
+      text.textContent = `Thanks, ${name}. We've noted your request for a ${car}, pickup from ${location} on ${pickup} through ${ret}.`;
+      box.classList.add('show');
+      box.scrollIntoView({behavior:'smooth', block:'nearest'});
+      form.reset();
+      submitBtn.textContent = 'Request booking';
+      submitBtn.disabled = false;
+    })
+    .catch(() => {
+      alert('Something went wrong sending your request. Please call or WhatsApp us directly at +233 20 161 2053.');
+      submitBtn.textContent = 'Request booking';
+      submitBtn.disabled = false;
+    });
   });
 </script>
 
